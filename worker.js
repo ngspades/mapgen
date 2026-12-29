@@ -11,7 +11,7 @@
 //   page -> worker   {type: 'ngmap', id, vxl, size, depth, quality}      encode a VXL as .ngmap
 //   worker -> page   {type: 'ngmap', id, ngmap | error}
 //                    (the encoder is the game's own codec, ngmap.wasm, built by scripts/build_ngmap_wasm.sh)
-const BUILD = '46479bbc10';
+const BUILD = '0b2de83c46';
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.0/full/';
 importScripts(PYODIDE + 'pyodide.js');
 
