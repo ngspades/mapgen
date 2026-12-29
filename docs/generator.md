@@ -159,8 +159,11 @@ drawing is `src/mapgen/viewer.js`, the engine `viewer.html` carries too.
 
 What the page may not use: Pillow (only `render.py` imports it, and it is left
 out of the zip) and scipy (the settle pass has its numpy path). A page opened
-from the disk (`file://`) cannot start a worker: serve the folder. No `.ngmap`
-there (its codec is C); the server unpacks or encodes a `.vxl` by itself.
+from the disk (`file://`) cannot start a worker: serve the folder. The `.ngmap` button
+runs the game's own codec (`site/assets/ngmap.js` + `ngmap.wasm`, the server repository's
+`common/ngmap` compiled by `scripts/build_ngmap_wasm.sh <server clone>`; both files are
+committed, so building the site needs no Emscripten) in the same worker, at quality 100
+like `--ngmap`.
 
 Measured in the app's browser on an Apple M4: a 512 map in 8.5 to 8.7 s
 with 258 MB of WebAssembly memory (3 s at the command line); a 1024 Rio map in

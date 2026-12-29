@@ -15,7 +15,7 @@ and the site make the same map from the same seed.
     <out>/worker.js       the worker           (site/worker.js)
     <out>/viewer.js       the 3D engine        (src/mapgen/viewer.js)
     <out>/mapgen.zip      the generator        (src/mapgen/*.py)
-    <out>/favicon.svg, og.png, .nojekyll, 404.html   (site/assets/)
+    <out>/favicon.svg, icons, og.png, ngmap.js, ngmap.wasm, .nojekyll, 404.html   (site/assets/)
 
 A page opened from the disk (file://) cannot start a worker: serve the folder.
 """

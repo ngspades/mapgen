@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.png" alt="NEXGEN SPADES mapgen" width="100%"></p>
+
 # mapgen
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -8,7 +10,7 @@ and tunnels, and caves, every part joined to the others and reachable on foot.
 It makes `512`, `1024` and `2048` blocks a side, `64` or `128` layers deep.
 
 **Try it in your browser: <https://ngspades.github.io/mapgen/>** (pick a setting, a size and
-a seed; turn the map in 3D; download the `.vxl` and `.toml`).
+a seed; turn the map in 3D; download the `.ngmap`, or the `.vxl` and `.toml`).
 
 ![A 512 x 512 x 128 temperate map: the NGSPADES tower and the city, lakes, villages and snow](docs/img/temperate-512-h128.png)
 

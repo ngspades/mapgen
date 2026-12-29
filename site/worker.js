@@ -8,6 +8,9 @@
 //                    {type: 'log', text}                                   a line of the generator
 //                    {type: 'done', name, seed, meta, toml, faces, vxl, ms, heap}
 //                    {type: 'error', text}
+//   page -> worker   {type: 'ngmap', id, vxl, size, depth, quality}      encode a VXL as .ngmap
+//   worker -> page   {type: 'ngmap', id, ngmap | error}
+//                    (the encoder is the game's own codec, ngmap.wasm, built by scripts/build_ngmap_wasm.sh)
 const BUILD = '__BUILD__';
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.0/full/';
 importScripts(PYODIDE + 'pyodide.js');
@@ -44,8 +47,32 @@ def site_make(size, seed, theme, height):
 
 const booting = boot().catch(e => { postMessage({type: 'error', text: 'Could not start the generator: ' + (e.message || e)}); throw e; });
 
+let codec = null;
+async function encodeNgmap(m) {
+  try {
+    if (!codec) {
+      importScripts('ngmap.js?v=' + BUILD);
+      codec = NgmapModule({locateFile: f => f + '?v=' + BUILD});
+    }
+    const M = await codec;
+    const src = new Uint8Array(m.vxl);
+    const ptr = M._malloc(src.length), outp = M._malloc(8);
+    M.HEAPU8.set(src, ptr);
+    const err = M._ngmap_encode(ptr, src.length, m.size, m.size, m.depth, m.quality, outp, outp + 4);
+    M._free(ptr);
+    if (err) { M._free(outp); throw new Error(M.UTF8ToString(M._ngmap_strerror(err))); }
+    const at = M.getValue(outp, 'i32') >>> 0, n = M.getValue(outp + 4, 'i32') >>> 0;
+    const out = M.HEAPU8.slice(at, at + n);          // a copy: the wasm memory stays here
+    M._free(at); M._free(outp);
+    postMessage({type: 'ngmap', id: m.id, ngmap: out.buffer}, [out.buffer]);
+  } catch (e) {
+    postMessage({type: 'ngmap', id: m.id, error: String(e.message || e)});
+  }
+}
+
 onmessage = async ev => {
   const m = ev.data;
+  if (m.type === 'ngmap') return encodeNgmap(m);
   if (m.type !== 'generate') return;
   try { await booting; } catch (e) { return; }
   const t0 = performance.now();
