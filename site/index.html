@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Nexgen Spades map generator</title>
-<meta name="description" content="Make a whole Ace of Spades world in your browser: land, rivers, cities with skyscrapers and helipads, villages, bases, roads and caves. Turn it in 3D, then download the .vxl and .toml.">
+<meta name="description" content="Make a whole Ace of Spades world in your browser: land, rivers, cities with skyscrapers and helipads, villages, bases, roads and caves. Turn it in 3D, then download the .ngmap, or the .vxl and .toml.">
 <meta name="theme-color" content="#1b2230">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="favicon.svg?v=__BUILD__" type="image/svg+xml">
+<link rel="icon" href="icon-32.png?v=__BUILD__" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=__BUILD__">
 <link rel="canonical" href="https://ngspades.github.io/mapgen/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Nexgen Spades map generator">
@@ -104,7 +106,7 @@
     <h2 data-t="places"></h2>
     <div class="places" id="places"></div>
     <h2 data-t="download"></h2>
-    <div class="row"><button id="dlvxl"></button><button id="dltoml"></button></div>
+    <div class="row"><button id="dlngmap"></button><button id="dlvxl"></button><button id="dltoml"></button></div>
     <div class="note" id="dlnote"></div>
   </div>
   <footer class="foot"><a href="https://github.com/ngspades/mapgen" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/ngspades/mapgen/blob/main/docs/generator.md" target="_blank" rel="noopener" data-t="docs"></a> · MIT</footer>
@@ -134,7 +136,8 @@ const TEXT = {
     working: 'Generating', done: (s, mb) => 'Made in ' + s + ' s · ' + mb + ' MB of memory used.',
     seedmoved: (a, b) => 'Seed ' + a + ' gave no good layout: this is seed ' + b + '.',
     noseed: 'No seed near this one gave a good map. Try another seed.',
-    dlnote: n => 'Put both files in a folder named ' + n + ' inside the server\'s maps folder.',
+    dlnote: n => 'The .ngmap is the compact file the server sends to players. Or put the .vxl and .toml in a folder named ' + n + ' inside the server\'s maps folder.',
+    ngmaperr: 'Could not make the .ngmap: ',
     nogl: 'This browser has no WebGL 2.',
     themes: {temperate: ['Temperate', 'Mountains, lakes, forest'], middle_east: ['Middle East', 'Desert, oasis, mosques'],
              farm: ['Countryside', 'Fields, barns, windmills'], asia: ['Asia', 'Rice terraces, pagodas'],
@@ -157,7 +160,8 @@ const TEXT = {
     working: 'Gerando', done: (s, mb) => 'Feito em ' + s + ' s · ' + mb + ' MB de memória usados.',
     seedmoved: (a, b) => 'A semente ' + a + ' não deu um bom mapa: esta é a semente ' + b + '.',
     noseed: 'Nenhuma semente perto desta deu um bom mapa. Tente outra.',
-    dlnote: n => 'Coloque os dois arquivos numa pasta chamada ' + n + ' dentro da pasta maps do servidor.',
+    dlnote: n => 'O .ngmap é o arquivo compacto que o servidor envia aos jogadores. Ou ponha o .vxl e o .toml numa pasta chamada ' + n + ' dentro da pasta maps do servidor.',
+    ngmaperr: 'Não deu para fazer o .ngmap: ',
     nogl: 'Este navegador não tem WebGL 2.',
     themes: {temperate: ['Temperado', 'Montanhas, lagos, floresta'], middle_east: ['Oriente Médio', 'Deserto, oásis, mesquitas'],
              farm: ['Fazenda', 'Plantações, celeiros, moinhos'], asia: ['Ásia', 'Terraços de arroz, pagodes'],
@@ -288,6 +292,26 @@ function save(name, data, type) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+let encoding = 0;
+// the game's own codec (ngmap.wasm) runs in the worker: the file is what the server sends to players
+function exportNgmap(m) {
+  const id = ++encoding, b = $('dlngmap');
+  b.disabled = true;
+  b.textContent = '.ngmap …';
+  const done = ev => {
+    const r = ev.data;
+    if (r.type !== 'ngmap' || r.id !== id) return;
+    worker.removeEventListener('message', done);
+    b.disabled = false;
+    b.textContent = '.ngmap';
+    if (r.error) { status(T.ngmaperr + r.error); return; }
+    b.textContent = '.ngmap (' + (r.ngmap.byteLength / 1048576).toFixed(1) + ' MB)';
+    save(m.name + '.ngmap', r.ngmap, 'application/octet-stream');
+  };
+  worker.addEventListener('message', done);
+  const copy = m.vxl.slice(0);
+  worker.postMessage({type: 'ngmap', id, vxl: copy, size: m.meta.size, depth: m.meta.height, quality: 100}, [copy]);
+}
 function show(m) {
   busy(false);
   state.map = m;
@@ -309,6 +333,9 @@ function show(m) {
   }
   $('dlvxl').textContent = '.vxl (' + (m.vxl.byteLength / 1048576).toFixed(1) + ' MB)';
   $('dltoml').textContent = '.toml';
+  $('dlngmap').textContent = '.ngmap';
+  $('dlngmap').disabled = false;
+  $('dlngmap').onclick = () => exportNgmap(m);
   $('dlvxl').onclick = () => save(m.name + '.vxl', m.vxl, 'application/octet-stream');
   $('dltoml').onclick = () => save(m.name + '.toml', m.toml, 'text/plain');
   $('dlnote').textContent = T.dlnote(m.name);

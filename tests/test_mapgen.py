@@ -198,7 +198,7 @@ class SiteTest(unittest.TestCase):
         import build_site
         with tempfile.TemporaryDirectory() as d:
             tag = build_site.build(d)
-            self.assertEqual(sorted(os.listdir(d)), [".nojekyll", "404.html", "favicon.svg", "index.html", "mapgen.zip", "og.png", "viewer.js", "worker.js"])
+            self.assertEqual(sorted(os.listdir(d)), [".nojekyll", "404.html", "apple-touch-icon.png", "favicon.svg", "icon-32.png", "index.html", "mapgen.zip", "ngmap.js", "ngmap.wasm", "og.png", "viewer.js", "worker.js"])
             with zipfile.ZipFile(os.path.join(d, "mapgen.zip")) as z:
                 names = z.namelist()
             # everything export.make imports, and nothing that needs Pillow
