@@ -201,7 +201,9 @@ function local() {
   $('local').classList.toggle('on', on);
   if (!on) { buttons(); return; }
   $('cmd').textContent = 'pip install "mapgen @ git+https://github.com/ngspades/mapgen"\n' +
-    'mapgen --size 2048 --height ' + state.height + ' --theme ' + state.theme + ' --seed ' + seedOf($('seed').value);
+    'git clone --recursive https://github.com/ngspades/server\n' +
+    'mapgen --size 2048 --height ' + state.height + ' --theme ' + state.theme + ' --seed ' + seedOf($('seed').value) +
+    ' --maplib server/tools --ngmap';
   buttons();
 }
 for (const [name, [label, what]] of Object.entries(T.themes)) {

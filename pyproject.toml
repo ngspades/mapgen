@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mapgen"
-version = "1.0.0"
+version = "1.1.0"
 description = "Procedural Ace of Spades world generator: land, rivers, cities with skyscrapers, villages, bases, roads and caves, with a 3D viewer"
 readme = "README.md"
 license = { text = "MIT" }

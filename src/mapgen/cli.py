@@ -94,10 +94,14 @@ def main(argv=None):
             sys.exit("the VXL does not walk to its exact end: it was NOT accepted (%s)" % vxl)
         g.step("VXL checked with maplib: ok")
         if args.ngmap:
-            cli = maplib.ensure_cli()
+            try:
+                cli = maplib.ensure_cli()
+            except Exception as e:
+                sys.exit("could not build the server's ngmap_cli (needs cmake, a C++ compiler and the "
+                         "server repository's submodules): %s" % e)
             out = os.path.join(folder, name + ".ngmap")
             part = os.path.join(folder, name + ".part.ngmap")
-            r = subprocess.run([cli, "encode", vxl, part, "100"], capture_output=True, text=True)
+            r = subprocess.run([cli, "encode", vxl, part, "100", str(args.size), str(args.size), str(args.height)], capture_output=True, text=True)
             if r.returncode != 0:
                 sys.exit("ngmap encode failed: " + r.stderr[-400:])
             os.replace(part, out)
