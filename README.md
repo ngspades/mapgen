@@ -60,9 +60,8 @@ Every run writes a folder in `./generated-maps/`:
 
 ## Will the game open it?
 
-`512` and `1024` at `64` layers are the sizes the game plays. `2048` and `128` layers are valid files
-that the game **cannot open yet**: its server, client and bots are fixed at those sizes. The generator is
-ahead of the game on purpose, so maps for the next format exist when it lands.
+The game plays every size the generator makes: `512`, `1024` and `2048` blocks wide, `64` or `128` layers
+(only the classic 0.75 profile is limited to 512 x 512 x 64). A 2048 map needs about 1.7 GB of client memory.
 See [docs/generator.md](docs/generator.md#known-limits).
 
 ## Develop
