@@ -253,11 +253,9 @@ format allows (the next span starts where the previous one's solid ends).
   cannot flow at a height above the plane at z = 63, so there are no
   waterfalls or mountain streams.
 - Cars are not made (the garages are empty), and buildings have no furniture.
-- `--size 2048` and `--height 128` make valid files that **the game cannot open yet**:
-  the server's `map_size` handling, the client's 64 deep chunks and its hard coded
-  63 and 64, the bots' planner (one 64 bit word a column) and the water plane are
-  fixed at 512 or 1024 and 64 layers today. The generator is ahead of the game on
-  purpose: it makes what the next map format will need.
+- The game plays every size the generator makes (512, 1024 and 2048 wide, 64 and 128 layers) since the
+  server's protocol 1.4 and the client's map-sizes change. A 2048 map is heavy: about 1.7 GB of client
+  memory, because the whole map is meshed up front. The 0.75 profile (and vanilla clients) plays 512 x 512 x 64 only.
 - Only 64 and 128 are accepted (`--height`). The colosseum needs about 190 x 160
   blocks of level dry ground: a map without it says so and goes on.
 - The colosseum is not in the "on foot" report (its stands are a wall of blocks a
